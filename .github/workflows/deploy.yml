@@ -51,7 +51,12 @@ jobs:
       - name: Trust the server's host key
         run: |
           mkdir -p ~/.ssh
-          ssh-keyscan -p "${{ secrets.HOSTINGER_PORT }}" "${{ secrets.HOSTINGER_HOST }}" >> ~/.ssh/known_hosts
+          for attempt in 1 2 3; do
+            ssh-keyscan -T 10 -p "${{ secrets.HOSTINGER_PORT }}" "${{ secrets.HOSTINGER_HOST }}" >> ~/.ssh/known_hosts && exit 0
+            sleep 3
+          done
+          echo "Unable to fetch SSH host key after multiple attempts." >&2
+          exit 1
 
       # The bridge runs from the server's own checkout, not from dist/. Pull it
       # first so the new bridge.php below never talks to an older bridge.
