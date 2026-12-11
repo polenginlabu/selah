@@ -101,6 +101,17 @@ test('the exact policy budget error recovers on Ling with a fresh session and th
   assert.ok(fallback[0][1].includes(BUDGET))
 })
 
+test('the observed response filter error falls back with a fresh session and the same prompt', async (t) => {
+  const reason = "OpenCode provider error: The response was blocked by the provider's content filter"
+  const mock = bridge(t, [failed(reason), completed()])
+  const progress = []
+  assert.equal(await finish(t, devotion({ onProgress: (...event) => progress.push(event) })('Research')), 'A researched devotion.')
+  assert.deepEqual(mock.models(), [BIG, LING])
+  assert.deepEqual(mock.starts.map((start) => start.message), ['Research', 'Research'])
+  assert.equal(mock.sessions.length, 2)
+  assert.ok(progress.some(([phase, detail]) => phase === 'fallback' && detail.includes(reason)))
+})
+
 test('default daily-devotion model order is Big Pickle, Ling, then MiMo', async (t) => {
   const mock = bridge(t, [failed(), failed('OpenCode provider error: rate limit exceeded'), completed()])
   const ask = createDevotionAgent({ bridgeUrl: BRIDGE_URL })
@@ -182,6 +193,8 @@ for (const reason of [
   'OpenCode stalled without progress',
   'OpenCode provider error: request timed out',
   'OpenCode provider error: invalid request: unsupported parameter',
+  "OpenCode provider error: The prompt was blocked by the provider's content filter",
+  "Tool error: The response was blocked by the provider's content filter",
 ]) {
   test(`does not switch for terminal non-retryable failure: ${reason}`, async (t) => {
     const mock = bridge(t, [failed(reason)])
