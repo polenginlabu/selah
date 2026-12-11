@@ -28,7 +28,8 @@ function agentFailure(raw, model, setting) {
   const reason = String(raw)
   let kind = null
   if (/^OpenCode provider error:/i.test(reason)) {
-    if (/policy budget exceeded|(?:budget|quota|credits?) (?:exceeded|exhausted)|exceeded (?:your |the )?(?:current |monthly |daily )?quota\b|insufficient[_ ](?:quota|credits|(?:account )?funds|balance)|(?:monthly )?spend(?:ing)? limit (?:reached|exceeded)/i.test(reason)) kind = 'budget'
+    if (/^OpenCode provider error: The response was blocked by the provider's content filter\.?$/i.test(reason)) kind = 'response_filtered'
+    else if (/policy budget exceeded|(?:budget|quota|credits?) (?:exceeded|exhausted)|exceeded (?:your |the )?(?:current |monthly |daily )?quota\b|insufficient[_ ](?:quota|credits|(?:account )?funds|balance)|(?:monthly )?spend(?:ing)? limit (?:reached|exceeded)/i.test(reason)) kind = 'budget'
     else if (/rate[_ -]?limit|too many requests|\b429\b/i.test(reason)) kind = 'rate_limit'
     else if (/model (?:\S+ )?(?:is )?(?:unavailable|not found|not available)|service unavailable|overloaded|\b50[234]\b/i.test(reason)) kind = 'unavailable'
   }

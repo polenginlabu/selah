@@ -39,8 +39,9 @@ The default sequence is `opencode/big-pickle`, `opencode/ling-3.1-flash-free`,
 then `opencode/mimo-v2.6-flash-free`. Set `BRIDGE_MODEL` and the comma-separated
 `BRIDGE_FALLBACK_MODELS` to customize it. An empty fallback value disables
 switching locally. Only completed provider quota/budget, rate-limit and
-model/service-unavailable errors trigger fallback; each failed model is tried
-once. Switches are logged. Fallback and content-validation retries share a
+model/service-unavailable errors and the provider's explicit response content
+filter error trigger fallback; each failed model is tried once. Switches are
+logged. Fallback and content-validation retries share a
 nine-minute deadline. A validation retry keeps the last working model.
 `--dry-run` still calls the provider and consumes allowance.
 

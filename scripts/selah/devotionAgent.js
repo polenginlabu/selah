@@ -41,7 +41,7 @@ export function createDevotionAgent({
         return reply
       } catch (error) {
         if (signal.aborted || Date.now() >= deadline) throw timeout()
-        if (!(error instanceof BridgeError) || !['budget', 'rate_limit', 'unavailable'].includes(error.kind)) throw error
+        if (!(error instanceof BridgeError) || !['budget', 'rate_limit', 'unavailable', 'response_filtered'].includes(error.kind)) throw error
         failures.push(error.message)
         index += 1
         if (index < models.length) {
